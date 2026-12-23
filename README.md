@@ -133,3 +133,11 @@ This screen provides alot of other reports that can be generated.   These includ
 * **Duplicate LPs** - Displays all recordings where we have duplicate copies of an LP format
 * **Recordings with 0 copies** - Displays all recordings that we don't have any copies
 * **Recordings not yet in Digital Format** - Displays all recordings that we don't have a digital copy
+
+## Modern Ubuntu Deployment
+
+MusicDB now supports Python 3.12, Flask 3,
+Gunicorn, Apache reverse proxy and systemd.
+
+See the [Apache Deployment Guide](docs/apache-deployment.md)
+for installation and configuration details.

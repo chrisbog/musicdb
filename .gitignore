@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+musicdb-venv/
+
+# Databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+data/
+instance/
+
+# Credentials and environment files
+.env
+.env.*
+*.env
+!*.env.example
+
+# Logs and backups
+*.log
+*.log.*
+*.bak
+backups/
+
+# Operating system and editor files
+.DS_Store
+.idea/
+.vscode/

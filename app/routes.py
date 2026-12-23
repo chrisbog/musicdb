@@ -1,5 +1,5 @@
 from flask import render_template, request, flash, redirect
-from musicdb import app
+from app import app
 from app import db
 from app.models import Artist, Recording, Song
 from app.forms import MusicSearchForm, AlbumForm, ArtistForm, SetupForm, GenericSearchForm
@@ -9,11 +9,10 @@ from sqlalchemy import and_
 from app.utils import generate_uniqueID,cleanup_songs
 #from app import musicdb_config
 #from app import version
-from orderedset import OrderedSet
+from ordered_set import OrderedSet
 import time
 import logging
 from app.appconfig import AppConfig
-from logging.handlers import RotatingFileHandler
 
 # Global Data to Persist Between Function Calls
 global_album_storage = []
@@ -22,14 +21,15 @@ musicdb_config = AppConfig()
 # Set the Version Number
 version = ".9b"
 
-@app.before_first_request
 def appinit():
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)-15s-%(funcName)-15s %(levelname)-8s %(message)s',
+        handlers=[logging.StreamHandler()],
+        force=True
+    )
 
-    logging.getLogger()
-    handler = RotatingFileHandler("musicdb.log", maxBytes=1000000, backupCount=5)
-    logging.basicConfig(level=logging.INFO, format='%(asctime)-15s-%(funcName)-15s %(levelname)-8s %(message)s', \
-                        handlers=[handler, logging.StreamHandler()])
-    if musicdb_config.getitem("LOGGING") == 'DEBUG':
+    if musicdb_config.getitem("LOGGING") == "DEBUG":
         logging.getLogger().setLevel(logging.DEBUG)
     else:
         logging.getLogger().setLevel(logging.INFO)
@@ -332,7 +332,7 @@ def save_form(form, artistid, new=False):
     recording.word = form.word.data
 
     # Determine if the recording name is blank or spaces, then don't save
-    if recording.record_name.isspace() or recording.record_name is "":
+    if recording.record_name.isspace() or recording.record_name == "":
         logging.info(f"Unable to add record since name is not blank.")
         message = "Unable to add recording since name is not blank."
         category = "danger"
