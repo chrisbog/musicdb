@@ -1,3 +1,4 @@
+import os
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
@@ -7,9 +8,9 @@ import logging
 
 app= Flask(__name__)
 
-app.secret_key = 'musicdbSecretKey'    # You have to use to add a flashed object
 
 app.config.from_object(Config)
+app.secret_key = os.environ["MUSICDB_SECRET_KEY"]
 db = SQLAlchemy(app)
 
 migrate = Migrate(app,db)
@@ -19,6 +20,9 @@ migrate = Migrate(app,db)
 
 
 from app import routes, models, errors
+
+with app.app_context():
+    routes.appinit()
 
 
 

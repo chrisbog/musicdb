@@ -1,0 +1,33 @@
+[Unit]
+Description=MusicDB Flask Application
+After=network.target
+
+[Service]
+Type=simple
+User=musicdb
+Group=musicdb
+WorkingDirectory=/opt/musicdb
+EnvironmentFile=/etc/musicdb/musicdb.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+ExecStart=/opt/musicdb/venv/bin/gunicorn --no-control-socket \
+    --bind 127.0.0.1:8001 \
+    --workers 1 \
+    --threads 1 \
+    --timeout 120 \
+    --access-logfile - \
+    --error-logfile - \
+    musicdb:app
+
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/musicdb/data
+
+[Install]
+WantedBy=multi-user.target

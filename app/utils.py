@@ -35,7 +35,7 @@ def cleanup_songs(songs):
     blanks = []
     count = 0
     for i in songs:
-        if i.isspace() or i is "":
+        if i.isspace() or i == "":
             blanks.append(i)
         count += 1
 
@@ -47,7 +47,7 @@ def cleanup_songs(songs):
     # copy and paste from the directory.
     cleanedup = []
     for i in songs:
-        cleanedup.append(re.sub('^\d+-|^\d+ |.mp3|.m4a','',i))
+        cleanedup.append(re.sub(r'^\d+-|^\d+ |.mp3|.m4a','',i))
 
     final_songs = []
     for i in cleanedup:

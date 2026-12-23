@@ -1,0 +1,9 @@
+[Unit]
+Description=MusicDB SQLite Database Backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/musicdb-backup
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true

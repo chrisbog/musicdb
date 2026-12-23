@@ -1,0 +1,66 @@
+#!/usr/bin/python3
+
+import os
+import sqlite3
+import tempfile
+import time
+
+from pathlib import Path
+from contextlib import closing
+from datetime import datetime, timezone
+
+DATABASE = Path("/opt/musicdb/data/musicdb.db")
+BACKUP_DIR = Path("/var/backups/musicdb")
+RETENTION_DAYS = 30
+
+os.umask(0o077)
+
+timestamp = datetime.now(timezone.utc).strftime(
+    "%Y%m%d-%H%M%S-%f"
+)
+
+destination = BACKUP_DIR / f"musicdb-{timestamp}.db"
+
+fd, temp_name = tempfile.mkstemp(
+    prefix=".musicdb-backup-",
+    suffix=".tmp",
+    dir=BACKUP_DIR
+)
+
+os.close(fd)
+temporary = Path(temp_name)
+
+try:
+    with closing(sqlite3.connect(
+        f"file:{DATABASE}?mode=ro",
+        uri=True
+    )) as source:
+
+        with closing(sqlite3.connect(temporary)) as backup:
+            source.backup(backup)
+
+            results = backup.execute(
+                "PRAGMA integrity_check"
+            ).fetchall()
+
+            if results != [("ok",)]:
+                raise RuntimeError(
+                    f"Backup integrity check failed: {results}"
+                )
+
+    os.replace(temporary, destination)
+
+    print(f"Backup created: {destination}")
+    print(f"Backup size: {destination.stat().st_size:,} bytes")
+    print("Integrity check: OK")
+
+    cutoff = time.time() - (RETENTION_DAYS * 86400)
+
+    for old_backup in BACKUP_DIR.glob("musicdb-*.db"):
+        if old_backup.stat().st_mtime < cutoff:
+            old_backup.unlink()
+            print(f"Expired backup removed: {old_backup}")
+
+except Exception:
+    temporary.unlink(missing_ok=True)
+    raise
