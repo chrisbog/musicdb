@@ -85,7 +85,7 @@ before restoring a backup.
 
 ## Legacy dependencies
 
-requirements-legacy.txt documents the original Python
-dependency versions for historical reference only.
+The original Python dependency versions remain available
+through Git commit history.
 
 Use requirements.txt for current installations.
